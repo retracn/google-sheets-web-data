@@ -66,7 +66,12 @@ function call_(slug, path, params) {
   return json;
 }
 
-function d_(v) { return v instanceof Date ? Utilities.formatDate(v, 'UTC', 'yyyy-MM-dd') : String(v || ''); }
+// Date cells arrive as midnight in the spreadsheet's time zone, so format them in that zone (not UTC).
+function d_(v) {
+  if (!(v instanceof Date)) return String(v || '');
+  var tz; try { tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); } catch (e) { tz = Session.getScriptTimeZone(); }
+  return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+}
 
 /**
  * Google Trends interest over time (0–100) for up to 5 comma-separated terms.
